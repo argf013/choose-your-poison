@@ -80,7 +80,7 @@ class SoundController {
       const ctx = this.getContext();
       if (!ctx) return;
 
-      const bufferSize = Math.floor(ctx.sampleRate * 0.025);
+      const bufferSize = Math.floor(ctx.sampleRate * 0.035);
       const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const data = buffer.getChannelData(0);
 
@@ -97,8 +97,8 @@ class SoundController {
       filter.Q.value = 2.2;
 
       const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.06, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.025);
+      gain.gain.setValueAtTime(0.16, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.035);
 
       noise.connect(filter);
       filter.connect(gain);

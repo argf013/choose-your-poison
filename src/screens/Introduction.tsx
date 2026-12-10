@@ -23,7 +23,7 @@ export const Introduction: React.FC = () => {
     if (typedCount >= INTRO_TEXT.length) return;
 
     const currentChar = INTRO_TEXT[typedCount];
-    const delay = currentChar === "." || currentChar === "," ? 120 : 40;
+    const delay = currentChar === "." || currentChar === "," ? 220 : 75;
 
     const timer = setTimeout(() => {
       if (audioEnabled && currentChar.trim() !== "") {
@@ -85,8 +85,8 @@ export const Introduction: React.FC = () => {
       <div className="absolute inset-0 bg-white/75 backdrop-blur-[2px] pointer-events-none" />
 
       {/* Typing text & Next button */}
-      <div className="relative z-10 w-full max-w-2xl mx-auto px-6 text-center flex flex-col items-center justify-center">
-        <p className="font-mono text-lg sm:text-xl md:text-2xl leading-relaxed text-[#1E1D1B] tracking-tight text-center">
+      <div className="relative z-10 w-full max-w-4xl mx-auto px-8 text-center flex flex-col items-center justify-center">
+        <p className="font-mono text-2xl sm:text-3xl md:text-4xl leading-relaxed text-[#1E1D1B] tracking-tight text-center">
           {INTRO_TEXT.slice(0, typedCount)}
           <span className="inline-block w-[2px] h-[1.1em] bg-[#1E1D1B] ml-1 align-middle animate-pulse" />
         </p>
