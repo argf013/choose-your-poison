@@ -74,6 +74,42 @@ class SoundController {
     }
   }
 
+  // Subtle typewriter / mechanical keystroke sound for typing animation
+  playTyping() {
+    try {
+      const ctx = this.getContext();
+      if (!ctx) return;
+
+      const bufferSize = Math.floor(ctx.sampleRate * 0.025);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 2400 + Math.random() * 600;
+      filter.Q.value = 2.2;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.025);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      noise.start(ctx.currentTime);
+    } catch {
+      // Silent fail
+    }
+  }
+
   // Thermal printer feed stepper motor pulse
   playPrinterPulse() {
     try {
