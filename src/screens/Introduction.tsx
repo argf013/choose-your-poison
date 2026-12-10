@@ -6,6 +6,7 @@ import { sounds } from "../utils/audio";
 
 const VIDEO_URL =
   "https://res.cloudinary.com/dtx1gozwq/video/upload/v1781859976/glitch_jadi_huqdwn.mp4";
+const VIDEO_CACHE_NAME = "intro-video-cache-v1";
 
 const INTRO_TEXT =
   "Dengan mengakses laman ini kamu memiliki kebebasan untuk memilih apa yang ingin disampaikan dan bagaimana ingin mengekspresikannya. Namun, ketika kebebasan itu bergantung pada ruang, aturan, dan penerimaan pihak lain, masihkah kebebasan tersebut sepenuhnya menjadi milikmu?";
@@ -14,9 +15,48 @@ export const Introduction: React.FC = () => {
   const setStep = useExperienceStore((state) => state.setStep);
   const audioEnabled = useExperienceStore((state) => state.audioEnabled);
 
-  const [showNext, setShowNext] = useState(false);
+  const [videoSrc, setVideoSrc] = useState<string>(VIDEO_URL);
   const [typedCount, setTypedCount] = useState(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const showNext = typedCount >= INTRO_TEXT.length;
+
+  // Cache video in browser Cache Storage so refresh doesn't redownload
+  useEffect(() => {
+    let objectUrl: string | null = null;
+    let cancelled = false;
+
+    const loadCachedVideo = async () => {
+      if (typeof window === "undefined" || !("caches" in window)) return;
+      try {
+        const cache = await caches.open(VIDEO_CACHE_NAME);
+        const cached = await cache.match(VIDEO_URL);
+        if (cached) {
+          const blob = await cached.blob();
+          if (!cancelled) {
+            objectUrl = URL.createObjectURL(blob);
+            setVideoSrc(objectUrl);
+          }
+          return;
+        }
+
+        const response = await fetch(VIDEO_URL, { mode: "cors" });
+        if (response.ok) {
+          await cache.put(VIDEO_URL, response.clone());
+        }
+      } catch {
+        // Fallback to direct VIDEO_URL if Cache API or fetch fails
+      }
+    };
+
+    loadCachedVideo();
+
+    return () => {
+      cancelled = true;
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, []);
 
   // Typing animation with sound
   useEffect(() => {
@@ -51,33 +91,18 @@ export const Introduction: React.FC = () => {
     }
   }, []);
 
-  // Show Next button after 5 seconds of video playback
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowNext(true);
-    }, 5000);
-
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
     <div className="fixed inset-0 w-screen h-screen bg-[#1E1D1B] z-50 flex items-center justify-center overflow-hidden select-none">
       {/* Non-interactive fullscreen video */}
       <div className="absolute inset-0 w-full h-full pointer-events-none">
         <video
           ref={videoRef}
-          src={VIDEO_URL}
+          src={videoSrc}
           className="w-full h-full object-cover object-center"
           autoPlay
           loop
           playsInline
           muted={!audioEnabled}
-          onTimeUpdate={(e) => {
-            if (!showNext && e.currentTarget.currentTime >= 5) {
-              setShowNext(true);
-            }
-          }}
-          onEnded={() => setShowNext(true)}
         />
       </div>
 
