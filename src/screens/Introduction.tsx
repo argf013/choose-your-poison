@@ -63,11 +63,11 @@ export const Introduction: React.FC = () => {
   return (
     <div className="fixed inset-0 w-screen h-screen bg-[#1E1D1B] z-50 flex items-center justify-center overflow-hidden select-none">
       {/* Non-interactive fullscreen video */}
-      <div className="w-full h-full pointer-events-none">
+      <div className="absolute inset-0 w-full h-full pointer-events-none">
         <video
           ref={videoRef}
           src={VIDEO_URL}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover object-center"
           autoPlay
           loop
           playsInline
